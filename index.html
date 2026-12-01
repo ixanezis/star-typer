@@ -2183,6 +2183,15 @@ worldIdx = Math.floor((Math.min(save.unlocked, 100) - 1) / 10);
 resize();
 goTitle();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontEpoch++; });
+function checkCheatHash() {
+  if (decodeURIComponent(location.hash.slice(1)).toLowerCase() !== CHEAT_CODE) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!save.settings.cheat) { save.settings.cheat = true; persist(); }
+  toast('🔓 All levels are open!');
+  if (screen === 'map') renderMap();
+}
+checkCheatHash();
+addEventListener('hashchange', checkCheatHash);
 const startLv = parseInt(params.get('level'), 10);
 if (startLv >= 1 && startLv <= 100) { openIntro(startLv); if (params.has('play')) startLevel(); }
 
