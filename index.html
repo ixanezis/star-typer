@@ -39,6 +39,8 @@ button{font-family:inherit}
 .kbrow{display:flex;gap:calc(var(--k)*.13);margin-top:calc(var(--k)*.13)}
 .kbrow.r1{margin-left:calc(var(--k)*.45)}
 .kbrow.r2{margin-left:calc(var(--k)*1.0)}
+.kbrow.r3{margin-left:calc(var(--k)*2.7)}
+.key.space{width:calc(var(--k)*5.4);height:calc(var(--k)*.7);font-size:calc(var(--k)*.3);letter-spacing:1px}
 .key{width:var(--k);height:calc(var(--k)*.92);border-radius:calc(var(--k)*.22);display:grid;place-items:center;font-weight:700;font-size:calc(var(--k)*.44);color:#2a1f4d;background:var(--c);box-shadow:0 4px 0 rgba(0,0,0,.28),inset 0 -3px 0 rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.55);opacity:.22;transition:opacity .25s,transform .08s;position:relative}
 .key.on{opacity:1}
 .key.bump::after{content:'';position:absolute;bottom:18%;left:50%;width:30%;height:3px;margin-left:-15%;border-radius:2px;background:rgba(0,0,0,.4)}
@@ -121,6 +123,7 @@ button{font-family:inherit}
 .introKeys{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:16px 0 6px;min-height:70px}
 .cap{width:68px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:34px;font-weight:700;color:#2a1f4d;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.3),inset 0 -4px 0 rgba(0,0,0,.12),inset 0 3px 0 rgba(255,255,255,.55);position:relative;animation:capIn .5s cubic-bezier(.2,1.6,.5,1) both}
 .cap.new{animation:capIn .5s cubic-bezier(.2,1.6,.5,1) both,bob 1.2s .5s ease-in-out infinite}
+.cap.wide{width:150px;font-size:22px;letter-spacing:2px}
 .cap.new::after{content:'NEW';position:absolute;top:-12px;right:-14px;background:#ff4d8d;color:#fff;font-size:12px;padding:2px 7px;border-radius:999px;box-shadow:0 2px 0 #a3134a}
 @keyframes capIn{from{transform:scale(0) rotate(-30deg)}to{transform:none}}
 .more{font-size:20px;font-weight:600;opacity:.85}
@@ -308,7 +311,13 @@ const WORLDS = [
   { name: 'Lava Lagoon',    emoji: '🌋', sky: ['#280808', '#5a1414', '#983412'], neb: [10, 30, 350],   hue: 15,  accent: '#ffc35c' },
   { name: 'Crystal Cove',   emoji: '💎', sky: ['#0a193e', '#1c3b78', '#3a6db3'], neb: [210, 190, 240], hue: 205, accent: '#bfe9ff' },
   { name: 'Rainbow Castle', emoji: '🌈', sky: ['#190b3c', '#3a1a6c', '#295898'], neb: [0, 120, 240, 60, 300], hue: 50, accent: '#fff07a' },
+  { name: 'Comet Canyon',   emoji: '☄️', sky: ['#1a0a1f', '#3d1238', '#7a2a4a'], neb: [340, 20, 300], hue: 355, accent: '#ff9fb0' },
+  { name: 'Starlight Reef', emoji: '🐚', sky: ['#031a2e', '#073f5c', '#0f7a8a'], neb: [180, 200, 160], hue: 180, accent: '#7ff5e8' },
+  { name: 'Thunder Nebula', emoji: '⚡', sky: ['#0c0a2e', '#231a63', '#3d2f9e'], neb: [240, 260, 55],  hue: 245, accent: '#a9b8ff' },
+  { name: 'Candyfloss Clouds', emoji: '🍭', sky: ['#2b1036', '#6a2a6e', '#c46aa6'], neb: [310, 340, 280], hue: 315, accent: '#ffc2ec' },
+  { name: 'Golden Galaxy',  emoji: '👑', sky: ['#1f1206', '#4a2c0c', '#8a5a14'], neb: [40, 30, 50],    hue: 42,  accent: '#ffe27a' },
 ];
+const MAX_LEVEL = WORLDS.length * 10;
 
 const WORDS = [...new Set(`
 as ad all add ask sad dad lad fad fall falls salad flask lass alas asks adds dads lads salsa alfalfa
@@ -338,7 +347,28 @@ taxi wax mix fix ox jazz prize breeze lizard wizard squeak
 you are was for with have what when where them there here kind best swim fly sing draw paint funny super magic
 space alien elephant orange storm honey friend family school ocean spider rabbit donkey hamster parrot dolphin octopus
 sandwich giggle sparkle twinkle galaxy astronaut starlight moonbeam treasure adventure monster superhero
+chocolate crocodile kangaroo spaceship telescope submarine volcano waterfall snowflake lightning thunderstorm
+strawberry watermelon pineapple blueberry trampoline playground hamburger spaghetti cartwheel backpack basketball
+football skateboard fireworks pajamas toothbrush sunflower ladybug grasshopper caterpillar hedgehog flamingo peacock
+squirrel raccoon platypus hippopotamus rhinoceros gorilla cheetah leopard panther jellyfish starfish seahorse lobster
+princess knight triceratops pterodactyl magician detective explorer inventor scientist birthday celebrate wonderful
+beautiful delicious fantastic incredible imagination friendship kindness together tomorrow yesterday everybody
+something butterflies marshmallow lollipop gingerbread snowboard helicopter airplane motorcycle tractor bulldozer
+firetruck ambulance lighthouse treehouse sandcastle universe asteroid meteor jupiter saturn mercury neptune nebula
+rocketship spacesuit gravity satellite blanket pillow cupboard umbrella raincoat sweetheart cinnamon pancakes
+waffles avocado broccoli cucumber popsicle doughnut dragonfly honeybee octopuses penguins elephants dinosaurs
+mountains adventures sparkling twinkling whispering giggling bouncing dancing laughing swimming climbing
 `.split(/\s+/).filter(w => /^[a-z]+$/.test(w)))];
+
+const PHRASES = [
+  'red ball', 'happy cat', 'blue sky', 'little star', 'hot cocoa', 'magic wand', 'space rocket', 'funny bunny',
+  'sleepy owl', 'pink cupcake', 'green frog', 'ice cream', 'best friend', 'jelly bean', 'rainy day', 'snow day',
+  'good night', 'thank you', 'well done', 'high five', 'big hug', 'tiny mouse', 'brave knight', 'silly goose',
+  'shooting star', 'full moon', 'lucky clover', 'bubble bath', 'birthday cake', 'candy cane', 'teddy bear',
+  'polar bear', 'pizza party', 'bright sun', 'purple grapes', 'yummy pie', 'fast car', 'dancing robot', 'flying fish',
+  'golden crown', 'secret map', 'treasure chest', 'pirate ship', 'rainbow unicorn', 'baby dragon', 'lazy cat',
+  'happy dog', 'sunny beach', 'cozy blanket', 'warm socks', 'tasty apple', 'giant whale', 'busy bee', 'cool robot',
+];
 
 const BASE = 'fjdksl';
 const GROUPS = ['a', 'ei', 'ru', 'gh', 'ty', 'ow', 'nm', 'cv', 'bp', 'qxz'];
@@ -399,6 +429,16 @@ function levelConfig(n) {
     c.perLetter = lerp(1.4, 1.0, p);
     c.tip = s === 0 ? TIPS[c.newL] : pick(GENERIC_TIPS);
     c.bossWords = 6 + Math.floor(c.world / 2); c.bossLen = [3, 4 + Math.floor(c.world / 3)]; c.bossTime = lerp(45, 38, p);
+  } else if (n > 100) {
+    const p = (n - 101) / 49;
+    c.letters = ALL; c.pS = 0; c.pC = 0; c.pW = 1;
+    c.pPhrase = n <= 110 ? 0 : n === 111 ? .35 : lerp(.15, .4, (n - 111) / 39);
+    c.space = c.pPhrase > 0; c.newSpace = n === 111;
+    c.wordLen = [5 + Math.round(p * 2), 9 + Math.round(p * 3)];
+    c.count = Math.round(26 + p * 10); c.maxOn = p < .5 ? 5 : 6;
+    c.baseTime = lerp(5.5, 4.5, p); c.perLetter = lerp(.6, .45, p);
+    c.tip = c.newSpace ? 'Two words! Tap the SPACE bar with your thumb between them.' : n <= 110 ? 'Long words ahead! Take a breath and go letter by letter.' : pick(GENERIC_TIPS.concat(['Thumbs on the SPACE bar between words!']));
+    c.bossWords = 12 + Math.round(p * 4); c.bossLen = [7, Math.min(12, 9 + Math.round(p * 3))]; c.bossTime = lerp(34, 28, p);
   } else {
     const p = (n - 71) / 29;
     c.letters = ALL; c.pS = .04; c.pC = 0; c.pW = .96;
@@ -412,7 +452,7 @@ function levelConfig(n) {
   if (c.boss) {
     c.count = Math.max(6, Math.round(c.count * .5));
     c.maxOn = Math.max(2, c.maxOn - 1);
-    c.tip = n === 100 ? 'The final boss! You can do it, superstar!' : 'A big boss is coming! Type all of its words to win!';
+    c.tip = n === MAX_LEVEL ? 'The final boss! You can do it, superstar!' : 'A big boss is coming! Type all of its words to win!';
   }
   return c;
 }
@@ -454,6 +494,7 @@ function pickWord(cfg, wl) {
   return pick(list);
 }
 function makeItem(cfg) {
+  if (cfg.pPhrase && Math.random() < cfg.pPhrase) return pick(PHRASES);
   const r = Math.random();
   if (r < cfg.pW) { const w = pickWord(cfg, cfg.wordLen); if (w) return w; }
   if (r < cfg.pW + cfg.pC) return makeCombo(cfg, cfg.comboLen);
@@ -463,7 +504,7 @@ function makeBossWords(cfg) {
   const out = [];
   let guard = 0;
   while (out.length < cfg.bossWords && guard++ < 300) {
-    const w = pickWord(cfg, cfg.bossLen) || makeCombo(cfg, cfg.bossLen);
+    const w = (cfg.pPhrase && Math.random() < cfg.pPhrase ? pick(PHRASES) : null) || pickWord(cfg, cfg.bossLen) || makeCombo(cfg, cfg.bossLen);
     if (!out.includes(w)) out.push(w);
   }
   return out;
@@ -1659,7 +1700,7 @@ function measureLabel(e, fs) {
   e.disp = disp; e.fs = fs; e.fe = fontEpoch; e.cw = [];
   const sp = fs * .06;
   let tw = 0;
-  for (const ch of disp) { const w = ctx.measureText(ch).width; e.cw.push(w); tw += w + sp; }
+  for (const ch of disp) { const w = ch === ' ' ? fs * .7 : ctx.measureText(ch).width; e.cw.push(w); tw += w + sp; }
   e.tw = tw - sp;
 }
 const labelList = [];
@@ -1704,6 +1745,12 @@ function drawLabel(e, focused, fs) {
     } else if (i === e.typed) {
       ctx.fillStyle = '#ff3d7f'; yy -= Math.abs(Math.sin(time * 6)) * 3;
     } else ctx.fillStyle = '#2b2350';
+    if (ch === ' ') {
+      if (i > e.typed) ctx.fillStyle = '#c4bce0';
+      rr(cx + cw * .12, yy + fs * .2, cw * .76, fs * .13, fs * .065); ctx.fill();
+      cx += cw + sp;
+      continue;
+    }
     if (s !== 1) { ctx.save(); ctx.translate(cx + cw / 2, yy); ctx.scale(s, s); ctx.fillText(ch, -cw / 2, 0); ctx.restore(); }
     else ctx.fillText(ch, cx, yy);
     if (i === e.typed && focused) { ctx.fillStyle = '#ff3d7f'; rr(cx, h / 2 - 7, cw, 3.5, 2); ctx.fill(); }
@@ -1815,18 +1862,18 @@ function render() {
 // ====================================================================
 // UI: HUD, keyboard, screens
 // ====================================================================
-const FINGER = { q: 0, a: 0, z: 0, w: 1, s: 1, x: 1, e: 2, d: 2, c: 2, r: 3, f: 3, v: 3, t: 3, g: 3, b: 3, y: 4, h: 4, n: 4, u: 4, j: 4, m: 4, i: 5, k: 5, o: 6, l: 6, p: 7 };
-const FCOL = ['#ff8ac2', '#ffb56b', '#ffe066', '#86e88a', '#6fd8ff', '#93a6ff', '#c99dff', '#ff9eb0'];
+const FINGER = { q: 0, a: 0, z: 0, w: 1, s: 1, x: 1, e: 2, d: 2, c: 2, r: 3, f: 3, v: 3, t: 3, g: 3, b: 3, y: 4, h: 4, n: 4, u: 4, j: 4, m: 4, i: 5, k: 5, o: 6, l: 6, p: 7, ' ': 8 };
+const FCOL = ['#ff8ac2', '#ffb56b', '#ffe066', '#86e88a', '#6fd8ff', '#93a6ff', '#c99dff', '#ff9eb0', '#ece8ff'];
 const keyEls = {};
 let kbNext = null;
 function buildKb() {
-  ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].forEach((row, ri) => {
+  ['qwertyuiop', 'asdfghjkl', 'zxcvbnm', ' '].forEach((row, ri) => {
     const r = document.createElement('div');
     r.className = 'kbrow r' + ri;
     for (const ch of row) {
       const k = document.createElement('div');
-      k.className = 'key' + (ch === 'f' || ch === 'j' ? ' bump' : '');
-      k.textContent = ch.toUpperCase();
+      k.className = 'key' + (ch === 'f' || ch === 'j' ? ' bump' : '') + (ch === ' ' ? ' space' : '');
+      k.textContent = ch === ' ' ? 'space' : ch.toUpperCase();
       k.style.setProperty('--c', FCOL[FINGER[ch]]);
       r.appendChild(k); keyEls[ch] = k;
     }
@@ -1901,12 +1948,12 @@ function goTitle() {
   screen = 'title'; state = 'menu';
   show('title'); hudShow(false); kbShow(false); kbSetNext(null);
   clearField();
-  setWorld(Math.floor((Math.min(save.unlocked, 100) - 1) / 10));
+  setWorld(Math.floor((Math.min(save.unlocked, MAX_LEVEL) - 1) / 10));
   L = makeDemo();
 }
 function goMap() {
   screen = 'map';
-  if (state !== 'menu') { state = 'menu'; clearField(); setWorld(Math.floor((Math.min(save.unlocked, 100) - 1) / 10)); L = makeDemo(); }
+  if (state !== 'menu') { state = 'menu'; clearField(); setWorld(Math.floor((Math.min(save.unlocked, MAX_LEVEL) - 1) / 10)); L = makeDemo(); }
   show('map'); hudShow(false); kbShow(false); kbSetNext(null);
   renderMap();
 }
@@ -1915,8 +1962,8 @@ function renderMap() {
   wrap.innerHTML = '';
   let total = 0;
   for (const k in save.stars) total += save.stars[k];
-  $('starsTotal').textContent = `⭐ ${total} / 300`;
-  const cur = Math.min(save.unlocked, 100);
+  $('starsTotal').textContent = `⭐ ${total} / ${MAX_LEVEL * 3}`;
+  const cur = Math.min(save.unlocked, MAX_LEVEL);
   $('btnContinue').textContent = `▶ Level ${cur}`;
   const cheat = save.settings.cheat;
   $('cheatPill').classList.toggle('hidden', !cheat);
@@ -1949,13 +1996,13 @@ function renderMap() {
   if (curEl) requestAnimationFrame(() => curEl.scrollIntoView({ block: 'center' }));
 }
 function openIntro(n) {
-  n = clamp(n | 0, 1, 100);
+  n = clamp(n | 0, 1, MAX_LEVEL);
   clearField();
   L = makeLevel(n);
   state = 'intro'; screen = 'intro';
   setWorld(L.cfg.world);
   fillIntro(L.cfg);
-  kbSetLevel(L.cfg.letters); kbSetNext(null); kbShow(true);
+  kbSetLevel(L.cfg.letters + (L.cfg.space ? ' ' : '')); kbSetNext(null); kbShow(true);
   hudShow(true); updateHUD(); updateHearts();
   show('intro');
 }
@@ -1980,8 +2027,15 @@ function fillIntro(cfg) {
     m.textContent = cfg.newL ? '+ all the keys you know' : 'All the letters! 🎉';
     keys.appendChild(m);
   }
+  if (cfg.space) {
+    const d = document.createElement('div');
+    d.className = 'cap wide' + (cfg.newSpace ? ' new' : '');
+    d.style.setProperty('--c', FCOL[8]);
+    d.textContent = 'SPACE';
+    keys.appendChild(d);
+  }
   $('introTip').textContent = cfg.tip;
-  const samples = [];
+  const samples = cfg.space ? [pick(PHRASES)] : [];
   for (let i = 0; i < 30 && samples.length < 4; i++) { const s = makeItem(cfg); if (!samples.includes(s)) samples.push(s); }
   $('introSample').textContent = 'Like: ' + samples.map(s => save.settings.upper ? s.toUpperCase() : s).join('  ·  ');
 }
@@ -2000,7 +2054,7 @@ function resumeGame() {
   state = 'play'; screen = 'play'; show(null);
 }
 function restartLevel() { const n = L ? L.n : 1; openIntro(n); startLevel(); }
-function nextLevel() { if (L && L.n < 100) openIntro(L.n + 1); else goMap(); }
+function nextLevel() { if (L && L.n < MAX_LEVEL) openIntro(L.n + 1); else goMap(); }
 function finishLevel() {
   state = 'complete'; screen = 'done';
   warp = 1;
@@ -2009,16 +2063,16 @@ function finishLevel() {
   if (acc >= .85 && L.lost <= 2) st = 2;
   if (acc >= .95 && L.lost === 0) st = 3;
   save.stars[n] = Math.max(save.stars[n] || 0, st);
-  if (n <= save.unlocked) save.unlocked = Math.max(save.unlocked, Math.min(100, n + 1));
+  if (n <= save.unlocked) save.unlocked = Math.max(save.unlocked, Math.min(MAX_LEVEL, n + 1));
   save.best[n] = Math.max(save.best[n] || 0, L.score);
   persist();
   hero.mood = 'happy'; hero.moodT = 4;
   for (let i = 0; i < 160; i++) emit(2, rand(W), rand(-120, -10), rand(-60, 60) * S, rand(60, 260) * S, rand(2.6, 4.2), rand(8, 14) * S, null, pick(CONF), 150 * S, .3, rand(-8, 8));
   for (let i = 0; i < 5; i++) timers.push({ t: .2 + i * .35, fn: () => { const x = rand(W * .15, W * .85), y = rand(H * .15, H * .5), h = pick(HUES); burst(x, y, h, 30, 420 * S, 1.2); starBurst(x, y, h, 8, 340 * S); sfx.pop(false); } });
   sfx.win();
-  $('doneTitle').textContent = n === 100 ? 'Typing Superstar! 🏆' : pick(['Hooray!', 'Fantastic!', 'You did it!', 'Super job!', 'Amazing!', 'Woohoo!']);
+  $('doneTitle').textContent = n === MAX_LEVEL ? 'Typing Superstar! 🏆' : pick(['Hooray!', 'Fantastic!', 'You did it!', 'Super job!', 'Amazing!', 'Woohoo!']);
   $('doneStats').innerHTML = `<div class="stat"><b>${Math.round(acc * 100)}%</b><span>correct keys</span></div><div class="stat"><b>${L.maxCombo}</b><span>best streak</span></div><div class="stat"><b>${L.score}</b><span>points</span></div>`;
-  $('dNext').classList.toggle('hidden', n >= 100);
+  $('dNext').classList.toggle("hidden", n >= MAX_LEVEL);
   const starEls = document.querySelectorAll('#done .bstar');
   starEls.forEach(s => s.classList.remove('on'));
   show('done');
@@ -2081,9 +2135,14 @@ addEventListener('keydown', e => {
       e.preventDefault();
       const n = parseInt(mapNum, 10);
       mapNum = ''; updateCheatPill();
-      if (n >= 1 && n <= 100) { sfx.click(); openIntro(n); }
+      if (n >= 1 && n <= MAX_LEVEL) { sfx.click(); openIntro(n); }
       return;
     }
+  }
+  if (k === ' ' && state === 'play') {
+    e.preventDefault();
+    if (!e.repeat && L.cfg.space) { const ok = handleChar(' '); kbPress(' ', ok === false); }
+    return;
   }
   if (k === ' ' || k === 'Enter') {
     e.preventDefault();
@@ -2179,7 +2238,7 @@ buildLogo();
 buildKb();
 syncToggles();
 buildSpeedSels();
-worldIdx = Math.floor((Math.min(save.unlocked, 100) - 1) / 10);
+worldIdx = Math.floor((Math.min(save.unlocked, MAX_LEVEL) - 1) / 10);
 resize();
 goTitle();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontEpoch++; });
@@ -2193,7 +2252,7 @@ function checkCheatHash() {
 checkCheatHash();
 addEventListener('hashchange', checkCheatHash);
 const startLv = parseInt(params.get('level'), 10);
-if (startLv >= 1 && startLv <= 100) { openIntro(startLv); if (params.has('play')) startLevel(); }
+if (startLv >= 1 && startLv <= MAX_LEVEL) { openIntro(startLv); if (params.has('play')) startLevel(); }
 
 let last = performance.now();
 function frame(now) {
