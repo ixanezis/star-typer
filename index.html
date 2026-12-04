@@ -113,6 +113,8 @@ button{font-family:inherit}
 .lvl.cheat{border-style:dashed;opacity:.8}
 #toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-30px);opacity:0;z-index:20;pointer-events:none;background:linear-gradient(90deg,#ffe88a,#ffb627);color:#4a2500;font-weight:700;font-size:24px;padding:12px 26px;border-radius:999px;box-shadow:0 6px 0 #c77d00,0 12px 30px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,1.6,.5,1),opacity .25s}
 #toast.show{transform:translate(-50%,0);opacity:1}
+.grownUp{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;padding:8px 14px;border-radius:18px;background:rgba(255,255,255,.1);font-weight:600;font-size:16px;flex-wrap:wrap}
+.grownUp input{width:72px;font:inherit;font-size:18px;font-weight:700;text-align:center;padding:5px 6px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(255,255,255,.95);color:#2a1050;margin-left:4px}
 .mapFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
 
 /* intro */
@@ -195,6 +197,12 @@ button{font-family:inherit}
       <button class="linkbtn" id="btnReset">Reset progress</button>
       <button class="btn" id="btnContinue">▶ Level 1</button>
       <span style="width:110px"></span>
+    </div>
+    <div id="grownUp" class="grownUp hidden">
+      <span>Grown-ups:</span>
+      <label>Open levels 1–<input id="unlockTo" type="number" min="1" step="1"></label>
+      <button class="btn small blue" id="btnSetUnlock">Set</button>
+      <button class="btn small ghost" id="btnCheatOff">🔒 Cheat off</button>
     </div>
   </div>
 </div>
@@ -1968,6 +1976,9 @@ function renderMap() {
   $('btnContinue').textContent = `▶ Level ${cur}`;
   const cheat = save.settings.cheat;
   $('cheatPill').classList.toggle('hidden', !cheat);
+  $('grownUp').classList.toggle('hidden', !cheat);
+  $('unlockTo').max = MAX_LEVEL;
+  $('unlockTo').value = Math.min(save.unlocked, MAX_LEVEL);
   mapNum = '';
   let curEl = null;
   WORLDS.forEach((w, wi) => {
@@ -2110,10 +2121,33 @@ function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
+function setUnlocked(n) {
+  if (!(n >= 1)) { toast('Type a level number first'); return; }
+  n = clamp(n, 1, MAX_LEVEL);
+  save.unlocked = n;
+  save.settings.cheat = false;
+  for (const k of Object.keys(save.stars)) if (+k >= n) delete save.stars[k];
+  for (const k of Object.keys(save.best)) if (+k >= n) delete save.best[k];
+  persist();
+  toast(n === 1 ? '🔒 Only level 1 is open' : `🔒 Levels 1–${n} are open`);
+  if (screen === 'map') renderMap();
+  else if (screen === 'title') setWorld(Math.floor((n - 1) / 10));
+}
+function resetProgress() {
+  save.unlocked = 1; save.stars = {}; save.best = {}; save.settings.cheat = false;
+  persist();
+  toast('🔄 Progress reset to level 1');
+  if (screen === 'map') renderMap();
+  else if (screen === 'title') setWorld(0);
+}
 function updateCheatPill() { $('cheatPill').textContent = mapNum ? `🔓 Level ${mapNum}▌ press Enter` : '🔓 Type a number + Enter'; }
 
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target.id === 'unlockTo') {
+    if (e.key === 'Enter') { e.preventDefault(); setUnlocked(parseInt(e.target.value, 10)); }
+    return;
+  }
   Sound.init();
   const k = e.key;
   if (k === '-' || k === '_' || k === '=' || k === '+') {
@@ -2168,7 +2202,7 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('pointerdown', () => Sound.init());
-document.addEventListener('click', e => { const b = e.target.closest('button,input'); if (b) b.blur(); });
+document.addEventListener('click', e => { const b = e.target.closest('button,input[type=checkbox]'); if (b) b.blur(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('blur', () => pauseGame());
 
@@ -2176,7 +2210,9 @@ const on = (id, fn) => $(id).addEventListener('click', () => { sfx.click(); fn()
 on('btnPlay', goMap);
 on('mapBack', goTitle);
 on('btnContinue', () => openIntro(save.unlocked));
-on('btnReset', () => { if (confirm('Erase all stars and progress?')) { save.unlocked = 1; save.stars = {}; save.best = {}; persist(); renderMap(); } });
+on('btnReset', () => { if (confirm('Erase all stars and progress, and turn the cheat off?')) resetProgress(); });
+on('btnSetUnlock', () => setUnlocked(parseInt($('unlockTo').value, 10)));
+on('btnCheatOff', () => { save.settings.cheat = false; persist(); toast('🔒 Cheat turned off'); renderMap(); });
 on('introBack', goMap);
 on('introGo', startLevel);
 on('pResume', resumeGame);
@@ -2264,12 +2300,19 @@ worldIdx = Math.floor((Math.min(save.unlocked, MAX_LEVEL) - 1) / 10);
 resize();
 goTitle();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fontEpoch++; });
+// Grown-up links: #opensesame opens everything, #levels=N opens levels 1..N only, #reset starts over.
 function checkCheatHash() {
-  if (decodeURIComponent(location.hash.slice(1)).toLowerCase() !== CHEAT_CODE) return;
+  const h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+  const m = h.match(/^levels?=(\d+)$/);
+  if (h !== CHEAT_CODE && h !== 'reset' && !m) return;
   history.replaceState(null, '', location.pathname + location.search);
-  if (!save.settings.cheat) { save.settings.cheat = true; persist(); }
-  toast('🔓 All levels are open!');
-  if (screen === 'map') renderMap();
+  if (m) setUnlocked(parseInt(m[1], 10));
+  else if (h === 'reset') resetProgress();
+  else {
+    if (!save.settings.cheat) { save.settings.cheat = true; persist(); }
+    toast('🔓 All levels are open!');
+    if (screen === 'map') renderMap();
+  }
 }
 checkCheatHash();
 addEventListener('hashchange', checkCheatHash);
